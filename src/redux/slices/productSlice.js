@@ -18,9 +18,7 @@ export const addProduct = createAsyncThunk('products/add', async (productData) =
         formData.append('image', productData.image);
     }
 
-    const { data } = await api.post('/admin/products', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    const { data } = await api.post('/admin/products', formData);
     return data;
 });
 
@@ -36,9 +34,7 @@ export const updateProduct = createAsyncThunk('products/update', async ({ id, up
         formData.append('image', updates.image);
     }
 
-    const { data } = await api.put(`/admin/products/${id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    const { data } = await api.put(`/admin/products/${id}`, formData);
     return data;
 });
 
@@ -55,12 +51,16 @@ const productSlice = createSlice({
             .addCase(fetchProducts.pending, (state) => { state.loading = true; state.error = null; })
             .addCase(fetchProducts.fulfilled, (state, action) => { state.loading = false; state.items = action.payload; })
             .addCase(fetchProducts.rejected, (state, action) => { state.loading = false; state.error = action.error.message; })
-            .addCase(addProduct.pending, (state) => { state.loading = true; })
+            .addCase(addProduct.pending, (state) => { state.loading = true; state.error = null; })
             .addCase(addProduct.fulfilled, (state, action) => {
                 state.loading = false;
                 state.items.push(action.payload);
             })
-            .addCase(updateProduct.pending, (state) => { state.loading = true; })
+            .addCase(addProduct.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.error.message;
+            })
+            .addCase(updateProduct.pending, (state) => { state.loading = true; state.error = null; })
             .addCase(updateProduct.fulfilled, (state, action) => {
                 state.loading = false;
                 const idx = state.items.findIndex(p => p._id === action.payload._id);

@@ -4,8 +4,12 @@ import { useSelector, useDispatch } from 'react-redux';
 import { logout } from './redux/slices/authSlice';
 import AdminProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
+import AddProduct from './pages/AddProduct';
+import Orders from './pages/Orders';
+import Settings from './pages/Settings';
 import {
   LayoutDashboard,
   Package,
@@ -13,7 +17,10 @@ import {
   Bell,
   Search,
   UserCircle,
-  Loader2
+  Loader2,
+  PlusCircle,
+  ShoppingCart,
+  Settings as SettingsIcon
 } from 'lucide-react';
 
 const App = () => {
@@ -25,7 +32,7 @@ const App = () => {
     return <div className="h-screen flex items-center justify-center bg-slate-50"><Loader2 className="animate-spin text-indigo-600" size={48} /></div>;
   }
 
-  if (!admin && location.pathname !== '/login') {
+  if (!admin && location.pathname !== '/login' && location.pathname !== '/signup') {
     return <Navigate to="/login" replace />;
   }
 
@@ -53,6 +60,24 @@ const App = () => {
               className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-bold transition-all ${location.pathname === '/products' ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-900'}`}
             >
               <Package size={20} /> Inventory
+            </Link>
+            <Link
+              to="/add-product"
+              className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-bold transition-all ${location.pathname === '/add-product' ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-900'}`}
+            >
+              <PlusCircle size={20} /> Add Product
+            </Link>
+            <Link
+              to="/orders"
+              className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-bold transition-all ${location.pathname === '/orders' ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-900'}`}
+            >
+              <ShoppingCart size={20} /> Orders
+            </Link>
+            <Link
+              to="/settings"
+              className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-bold transition-all ${location.pathname === '/settings' ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-900'}`}
+            >
+              <SettingsIcon size={20} /> Settings
             </Link>
           </nav>
 
@@ -94,14 +119,18 @@ const App = () => {
           </header>
         )}
 
-        <div className={admin && location.pathname !== '/login' ? "p-12" : ""}>
+        <div className={admin && location.pathname !== '/login' && location.pathname !== '/signup' ? "p-12" : ""}>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
             <Route element={<AdminProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/products" element={<Products />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/add-product" element={<AddProduct />} />
+                <Route path="/orders" element={<Orders />} />
+                <Route path="/settings" element={<Settings />} />
             </Route>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </div>
       </main>

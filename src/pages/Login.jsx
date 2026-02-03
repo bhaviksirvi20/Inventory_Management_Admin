@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { loginAdmin } from '../redux/slices/authSlice';
 import { Layout, Mail, Lock, Loader2 } from 'lucide-react';
 
@@ -9,7 +9,13 @@ const Login = () => {
     const [password, setPassword] = useState('password123');
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { loading, error } = useSelector(state => state.auth);
+    const { loading, error, admin } = useSelector(state => state.auth);
+
+    useEffect(() => {
+        if (admin) {
+            navigate('/dashboard');
+        }
+    }, [admin, navigate]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -70,6 +76,15 @@ const Login = () => {
                         {loading ? <Loader2 className="animate-spin" /> : 'Sign In To Dashboard'}
                     </button>
                 </form>
+
+                <div className="mt-8 text-center">
+                    <p className="text-slate-500 font-medium">
+                        Don't have an account?{' '}
+                        <Link to="/signup" className="text-indigo-600 hover:text-indigo-700 font-bold">
+                            Create Account
+                        </Link>
+                    </p>
+                </div>
             </div>
         </div>
     );
